@@ -148,3 +148,91 @@ $("addMedicineBtn").addEventListener("click",()=>openForm());$("closeDialog").ad
 $("medicineForm").addEventListener("submit",saveRecord);$("refreshBtn").addEventListener("click",loadRecords);$("searchInput").addEventListener("input",render);$("csvBtn").addEventListener("click",exportCsv);
 $("medicineRows").addEventListener("click",e=>{const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit)openForm(records.find(r=>r.id===edit));if(del)deleteRecord(del);});
 init();
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#155eef">
+  <title>Iftikhar Medical Store | Inventory</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">+</div><div><strong>IFTIKHAR MEDICAL STORE</strong><small>Inventory & expiry management</small></div></div>
+      <div id="userArea" class="user-area hidden"><span id="userEmail"></span><button id="logoutBtn" class="btn btn-outline">Log out</button></div>
+    </header>
+
+    <main>
+      <section id="configNotice" class="notice hidden">
+        <strong>Setup required:</strong> Open <code>app.js</code> and add your Supabase Project URL and publishable/anon key. Follow README-URDU.md.
+      </section>
+
+      <section id="loginPanel" class="login-wrap">
+        <div class="login-card">
+          <div class="login-icon">+</div>
+          <h1>Admin sign in</h1>
+          <p class="muted">صرف تصدیق شدہ Admin ای میل سے لاگ اِن کریں۔</p>
+          <form id="loginForm">
+            <label>Email address<input id="email" type="email" required autocomplete="username" placeholder="admin@example.com"></label>
+            <label>Password<input id="password" type="password" required autocomplete="current-password" placeholder="Your password"></label>
+            <button class="btn btn-primary full" type="submit">Secure login</button>
+          </form>
+          <p id="loginMessage" class="message" aria-live="polite"></p>
+          <p class="tiny muted">Public registration is disabled. Admin account must be created and verified in Supabase.</p>
+        </div>
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <div class="welcome-row"><div><p class="eyebrow">ADMIN DASHBOARD</p><h1>Medicine inventory</h1><p class="muted">Track stock, batches and expiry dates.</p></div><button id="refreshBtn" class="btn btn-outline">↻ Refresh</button></div>
+        <div class="stats-grid">
+          <article class="stat"><span>Total medicines</span><strong id="statMedicines">0</strong></article>
+          <article class="stat"><span>Total units in stock</span><strong id="statUnits">0</strong></article>
+          <article class="stat warning"><span>Low stock</span><strong id="statLow">0</strong></article>
+          <article class="stat danger"><span>Expiring within 60 days</span><strong id="statExpiry">0</strong></article>
+        </div>
+
+        <div class="toolbar">
+          <div class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search medicine, company or batch..."></div>
+          <button id="addMedicineBtn" class="btn btn-primary">＋ Add medicine</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h2>Stock register</h2><p class="muted">Prices are shown in Pakistani Rupees (PKR).</p></div><button id="csvBtn" class="btn btn-outline">Export CSV</button></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Medicine / Company</th><th>Batch</th><th>Quantity</th><th>Purchase</th><th>Sale</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="medicineRows"><tr><td colspan="8" class="empty">Loading inventory…</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="footnote">Expiry warnings are based on batch dates. Do not dispense expired medicines; verify all stock and dates against the physical packaging.</div>
+      </section>
+    </main>
+    <footer>IFTIKHAR MEDICAL STORE <span>•</span> Private admin inventory system</footer>
+  </div>
+
+  <dialog id="medicineDialog">
+    <form id="medicineForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">INVENTORY RECORD</p><h2 id="dialogTitle">Add medicine</h2></div><button type="button" id="closeDialog" class="icon-btn" aria-label="Close">×</button></div>
+      <input id="recordId" type="hidden">
+      <div class="form-grid">
+        <label class="span2">Medicine name *<input id="medicineName" required maxlength="140" placeholder="e.g. Paracetamol"></label>
+        <label>Company<input id="company" maxlength="120" placeholder="Manufacturer"></label>
+        <label>Category<input id="category" maxlength="80" placeholder="Tablet / Syrup / etc."></label>
+        <label>Batch number *<input id="batchNumber" required maxlength="80"></label>
+        <label>Supplier<input id="supplier" maxlength="120"></label>
+        <label>Quantity *<input id="quantity" required type="number" min="0" step="1"></label>
+        <label>Low-stock threshold *<input id="lowThreshold" required type="number" min="0" step="1" value="10"></label>
+        <label>Purchase price (PKR)<input id="purchasePrice" type="number" min="0" step="0.01" value="0"></label>
+        <label>Sale price (PKR)<input id="salePrice" type="number" min="0" step="0.01" value="0"></label>
+        <label>Expiry date *<input id="expiryDate" type="date" required></label>
+        <label class="span2">Notes<textarea id="notes" rows="2" maxlength="500" placeholder="Optional notes"></textarea></label>
+      </div>
+      <p class="tiny muted">Each batch is a separate record so different expiry dates remain traceable.</p>
+      <div class="dialog-actions"><button type="button" id="cancelDialog" class="btn btn-outline">Cancel</button><button type="submit" class="btn btn-primary">Save record</button></div>
+      <p id="formMessage" class="message" aria-live="polite"></p>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
