@@ -1,1 +1,1 @@
-# iftikhar-medical-stor3KBaqvTRaR7HoAMHpneg8AMSHDixT3QRLde
+# iftikhar-medical-store
